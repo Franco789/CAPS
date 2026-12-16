@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAPS & RAPS Brasil — Plataforma Analítica Interactiva (Marco Lógico)</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #040711;
+    --bg-panel: #0b1121;
+    --bg-card: #11192e;
+    --bg-hover: #182340;
+    --border-dim: rgba(148, 163, 184, 0.14);
+    --border-glow: rgba(56, 189, 248, 0.45);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --c-cyan: #06b6d4;
+    --c-sky: #38bdf8;
+    --c-emerald: #10b981;
+    --c-amber: #f59e0b;
+    --c-rose: #f43f5e;
+    --c-violet: #8b5cf6;
+    --c-indigo: #6366f1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-base);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10) 0%, transparent 45%);
+    color: var(--text-primary);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 1.25rem;
+  }
+
+  .app-shell {
+    max-width: 1560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  /* TOP HERO */
+  .top-header {
+    background: linear-gradient(135deg, rgba(11, 17, 33, 0.96), rgba(17, 25, 46, 0.96));
+    border: 1px solid var(--border-dim);
+    border-top: 3px solid var(--c-cyan);
+    border-radius: 16px;
+    padding: 1.25rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+  }
+
+  .eyebrow-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.45rem; }
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .chip-cyan { background: rgba(6,182,212,0.16); color: #22d3ee; border: 1px solid rgba(6,182,212,0.35); }
+  .chip-violet { background: rgba(139,92,246,0.16); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.35); }
+  .chip-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+
+  .main-title {
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .guiding-q {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-top: 0.35rem;
+    max-width: 960px;
+  }
+  .guiding-q strong { color: #38bdf8; }
+
+  /* STEPPER NAVIGATION (EXACT ORDER OF EXPOSITION) */
+  .exhibition-nav {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.45rem;
+    background: var(--bg-panel);
+    padding: 0.45rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-dim);
+  }
+
+  .step-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 0.6rem 0.5rem;
+    color: var(--text-secondary);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+  .step-btn:hover { background: var(--bg-card); color: #fff; }
+  .step-btn.active {
+    background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(99,102,241,0.22));
+    border-color: var(--c-cyan);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(6,182,212,0.18);
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--c-cyan);
+    text-transform: uppercase;
+  }
+  .step-btn.active .step-num { color: #fde047; }
+  .step-label { font-size: 0.76rem; font-weight: 700; line-height: 1.2; }
+
+  /* STAGE CONTAINERS */
+  .stage { display: none; flex-direction: column; gap: 1.15rem; animation: fadeIn 0.25s ease; }
+  .stage.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.15rem; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-radius: 16px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-dim);
+    padding-bottom: 0.65rem;
+    gap: 0.75rem;
+  }
+  .panel-head h2 { font-size: 1.02rem; font-weight: 800; color: #fff; }
+  .mono-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--c-sky);
+    border: 1px solid var(--border-dim);
+  }
+
+  /* INTERACTIVE PILLS / TABS INSIDE PANELS */
+  .sub-tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sub-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .sub-btn:hover { color: #fff; border-color: var(--c-sky); }
+  .sub-btn.active { background: var(--c-cyan); color: #042f2e; border-color: var(--c-cyan); }
+
+  /* STAGE 0: TIMELINE + DUAL CONCEPT CARDS */
+  .timeline-nodes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+  }
+  .t-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-top: 3px solid var(--t-col, var(--c-cyan));
+  }
+  .t-node:hover, .t-node.active {
+    background: var(--bg-hover);
+    border-color: var(--t-col, var(--c-cyan));
+    transform: translateY(-2px);
+  }
+  .t-node strong { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--t-col, var(--c-cyan)); display: block; }
+  .t-node span { font-size: 0.74rem; color: #e2e8f0; font-weight: 600; }
+
+  .detail-banner {
+    background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(139,92,246,0.1));
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 12px;
+    padding: 0.9rem 1.15rem;
+    font-size: 0.84rem;
+    color: #f1f5f9;
+  }
+
+  .paradigm-box {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 1rem;
+    border-left: 4px solid var(--p-col, var(--c-emerald));
+  }
+  .paradigm-box h4 { font-size: 0.92rem; color: #fff; margin-bottom: 0.4rem; }
+  .paradigm-box p { font-size: 0.81rem; color: var(--text-secondary); }
+
+  /* STAGE 1: STAKEHOLDER MATRIX (11 ACTORS) */
+  .actor-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .actor-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    color: #e2e8f0;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .actor-pill:hover, .actor-pill.active {
+    background: var(--c-violet);
+    color: #fff;
+    border-color: #c4b5fd;
+  }
+  .actor-inspector {
+    background: var(--bg-card);
+    border: 1px solid rgba(139,92,246,0.4);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+  .insp-col { background: var(--bg-panel); padding: 0.75rem; border-radius: 8px; }
+  .insp-col span { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; color: var(--c-sky); display: block; margin-bottom: 0.25rem; }
+  .insp-col p { font-size: 0.8rem; color: #e2e8f0; }
+
+  /* STAGE 2 & 3: INTERACTIVE TREE TRANSFORMER */
+  .tree-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-dim);
+  }
+  .tree-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .tree-tier {
+    border-radius: 12px;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid;
+    transition: all 0.3s ease;
+  }
+  .tier-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.4rem; }
+  .tier-pill {
+    background: rgba(4, 7, 17, 0.55);
+    padding: 0.45rem 0.6rem;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* STAGE 5 & 6: FRANCO - EAP CASCADE */
+  .eap-cascade {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .eap-level {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-left: 5px solid var(--lv-col, var(--c-cyan));
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .eap-level:hover, .eap-level.active { background: var(--bg-hover); border-color: var(--lv-col, var(--c-cyan)); }
+  .comp-selector { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+  .comp-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 0.65rem 0.5rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .comp-btn.active { background: rgba(16,185,129,0.18); border-color: var(--c-emerald); color: #fff; }
+  .comp-btn strong { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--c-emerald); }
+  .comp-btn span { font-size: 0.72rem; font-weight: 600; }
+
+  /* STAGE 7 & 8: SIMULATOR & MML AUDIT */
+  .sim-card {
+    background: linear-gradient(145deg, rgba(17,25,46,0.95), rgba(11,17,33,0.98));
+    border: 1px solid rgba(6,182,212,0.45);
+    border-radius: 14px;
+    padding: 1.1rem;
+  }
+  input[type=range] { width: 100%; accent-color: var(--c-cyan); margin: 0.55rem 0; cursor: pointer; }
+  .kpi-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; margin-top: 0.5rem; }
+  .kpi-mini {
+    background: var(--bg-base);
+    border: 1px solid var(--border-dim);
+    border-radius: 9px;
+    padding: 0.6rem;
+    text-align: center;
+  }
+  .kpi-mini span { font-size: 0.67rem; color: var(--text-secondary); display: block; }
+  .kpi-mini strong { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; color: #38bdf8; }
+
+  /* STAGE 9: SUPUESTOS STRESS-TEST */
+  .toggle-switch {
+    display: inline-flex;
+    background: var(--bg-base);
+    padding: 0.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-dim);
+  }
+  .sw-opt {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .sw-opt.active-ok { background: var(--c-emerald); color: #042f2e; }
+  .sw-opt.active-risk { background: var(--c-rose); color: #fff; }
+
+  /* FOOTER */
+  .footer-strip {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.73rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 1150px) {
+    .exhibition-nav { grid-template-columns: repeat(4, 1fr); }
+    .grid-2, .grid-2-eq, .grid-3, .actor-inspector { grid-template-columns: 1fr; }
+    .timeline-nodes, .comp-selector { grid-template-columns: repeat(2, 1fr); }
+    .tier-grid, .kpi-row-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="top-header">
+    <div>
+      <div class="eyebrow-row">
+        <span class="chip chip-cyan">Seminario de Políticas Públicas • Salud Mental</span>
+        <span class="chip chip-violet">CAPS & RAPS (SUS Brasil)</span>
+        <span class="chip chip-emerald">Metodología del Marco Lógico</span>
+      </div>
+      <h1 class="main-title">Los Centros de Atención Psicosocial (CAPS) como Política Pública de Desinstitucionalización</h1>
+      <p class="guiding-q"><strong>Pregunta Orientadora:</strong> ¿De qué manera la implementación de los CAPS contribuye a la transformación del modelo manicomial y a la garantía del derecho a la salud mental desde una perspectiva comunitaria?</p>
+    </div>
+    <div style="text-align: right;">
+      <div class="mono-badge" style="color: #fde047;">LEY 10.216 • PORTARIAS 336 & 3.088</div>
+      <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 0.3rem;">Articulación: Declaración de Caracas & Ley 26.657</div>
+    </div>
+  </header>
+
+  <!-- 8-SECTION EXHIBITION STEPPER (MATCHING EXACT TEAM ORDER) -->
+  <nav class="exhibition-nav" id="mainNav">
+    <button class="step-btn active" onclick="goStage(0, this)">
+      <span class="step-num">Inicio</span>
+      <span class="step-label">Introducción y Teoría</span>
+    </button>
+    <button class="step-btn" onclick="goStage(1, this)">
+      <span class="step-num">Punto 1</span>
+      <span class="step-label">Involucrados</span>
+    </button>
+    <button class="step-btn" onclick="goStage(2, this)">
+      <span class="step-num">Puntos 2 y 3</span>
+      <span class="step-label">Problemas y Objetivos</span>
+    </button>
+    <button class="step-btn" onclick="goStage(3, this)">
+      <span class="step-num">Punto 4</span>
+      <span class="step-label">Alternativas</span>
+    </button>
+    <button class="step-btn" onclick="goStage(4, this)">
+      <span class="step-num">Puntos 5 y 6 • Franco</span>
+      <span class="step-label">Estructura Analítica</span>
+    </button>
+    <button class="step-btn" onclick="goStage(5, this)">
+      <span class="step-num">Puntos 7 y 8</span>
+      <span class="step-label">Indicadores y Datos</span>
+    </button>
+    <button class="step-btn" onclick="goStage(6, this)">
+      <span class="step-num">Punto 9</span>
+      <span class="step-label">Supuestos Críticos</span>
+    </button>
+    <button class="step-btn" onclick="goStage(7, this)">
+      <span class="step-num">Punto 10</span>
+      <span class="step-label">Evaluación y Cierre</span>
+    </button>
+  </nav>
+
+  <!-- STAGE 0: INICIO - INTRODUCCIÓN Y ARTICULACIÓN TEÓRICA -->
+  <section class="stage active" id="stage-0">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Línea Histórica y Normativa de la Reforma Psiquiátrica Brasileña</h2>
+        <span class="mono-badge">Clic en cada hito para desplegar impacto</span>
+      </div>
+      <div class="timeline-nodes">
+        <div class="t-node active" style="--t-col: #38bdf8;" onclick="showHito(0, this)">
+          <strong>1978 – 1980s</strong>
+          <span>Movimiento MTSM</span>
+        </div>
+        <div class="t-node" style="--t-col: #06b6d4;" onclick="showHito(1, this)">
+          <strong>1987</strong>
+          <span>1.º CAPS en São Paulo</span>
+        </div>
+        <div class="t-node" style="--t-col: #8b5cf6;" onclick="showHito(2, this)">
+          <strong>1990</strong>
+          <span>Declaración de Caracas</span>
+        </div>
+        <div class="t-node" style="--t-col: #10b981;" onclick="showHito(3, this)">
+          <strong>2001</strong>
+          <span>Ley Federal 10.216</span>
+        </div>
+        <div class="t-node" style="--t-col: #f59e0b;" onclick="showHito(4, this)">
+          <strong>2002</strong>
+          <span>Portaria 336/GM</span>
+        </div>
+        <div class="t-node" style="--t-col: #f43f5e;" onclick="showHito(5, this)">
+          <strong>2011 – 2012</strong>
+          <span>Portaria 3.088 (RAPS)</span>
+        </div>
+      </div>
+      <div class="detail-banner" id="hitoDetail">
+        <strong>Década 1970–1980 (Surgimiento de la Reforma):</strong> El Movimiento de los Trabajadores de Salud Mental (MTSM), junto a usuarios y familiares, denuncia la violencia asilar, las internaciones prolongadas y la mercantilización de la locura bajo el lema <em>"Por una sociedad sin manicomios"</em>.
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="paradigm-box" style="--p-col: #f43f5e;">
+        <h4>Desmanicomialización vs. Deshospitalización</h4>
+        <p><strong>Deshospitalizar</strong> es solo reducir camas; <strong>desmanicomializar</strong> es desmontar las prácticas tutelares, el estigma y la asociación locura-peligrosidad. Un CAPS abierto puede reproducir el manicomio si burocratiza el cuidado; exige <em>tecnologías leves</em> (vínculo y autonomía).</p>
+      </div>
+      <div class="paradigm-box" style="--p-col: #10b981;">
+        <h4>Desinstitucionalización y PTS</h4>
+        <p>Construir soportes materiales en la comunidad para vivir en libertad: el <strong>Proyecto Terapéutico Singular (PTS)</strong> se co-construye entre usuario, familia y equipo interdisciplinario, posicionando al sujeto como protagonista y no como mero objeto de tutela.</p>
+      </div>
+      <div class="paradigm-box" style="--p-col: #38bdf8;">
+        <h4>Declaración de Caracas & Ley 26.657</h4>
+        <p>Materializa la reestructuración propuesta por OPS/OMS (1990): desplazar el eje del hospital psiquiátrico al territorio, articular con Atención Primaria y garantizar derechos humanos, en plena convergencia con la <strong>Ley Nacional 26.657</strong> de Argentina.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 1: PUNTO 1 - ANÁLISIS DE INVOLUCRADOS -->
+  <section class="stage" id="stage-1">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Mapa Interactivo de los 11 Actores del Ecosistema SUS</h2>
+          <span class="mono-badge">Selecciona un actor para auditar</span>
+        </div>
+        <div class="actor-chips" id="actorChips"></div>
+        <div class="actor-inspector" id="actorInspector"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Matriz Visual: Poder Institucional vs. Posición ante la Reforma</h2>
+          <span class="mono-badge">Gráfico Dinámico de Actores</span>
+        </div>
+        <div id="chartActors" style="width: 100%; height: 310px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: PUNTOS 2 Y 3 - ANÁLISIS DE PROBLEMAS Y OBJETIVOS -->
+  <section class="stage" id="stage-2">
+    <div class="panel">
+      <div class="tree-toggle-bar">
+        <div>
+          <h2 style="font-size: 1.02rem; font-weight: 800;">Transformación Causal: Del Árbol de Problemas al Árbol de Objetivos</h2>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Alterna entre el diagnóstico negativo (situación asilar) y su conversión positiva en estrategia de política pública.</p>
+        </div>
+        <div class="sub-tabs">
+          <button class="sub-btn active" style="background: var(--c-rose); color: #fff; border-color: var(--c-rose);" onclick="setTreeMode('prob', this)">Ver Árbol de Problemas (Punto 2)</button>
+          <button class="sub-btn" onclick="setTreeMode('obj', this)">Transformar a Árbol de Objetivos (Punto 3)</button>
+        </div>
+      </div>
+
+      <div class="tree-visual" id="treeCanvas"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: PUNTO 4 - SELECCIÓN DE ALTERNATIVAS -->
+  <section class="stage" id="stage-3">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Comparación Multicriterio de las 3 Alternativas Evaluadas</h2>
+          <span class="mono-badge">Gráfico Radar de Viabilidad</span>
+        </div>
+        <div id="chartRadar" style="width: 100%; height: 330px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Dictamen Técnico por Alternativa</h2>
+          <span class="mono-badge">Etapa 1 • Selección Estratégica</span>
+        </div>
+        <div class="paradigm-box" style="--p-col: #f43f5e;">
+          <h4>Alternativa 1: Reestructuración del Modelo Hospitalario (Descartada)</h4>
+          <p>Mejoras edilicias y auditoría interna manteniendo al hospital psiquiátrico como eje. <strong>Falla estructural:</strong> perpetúa la centralización geográfica, las desigualdades de acceso y las prácticas institucionalizantes.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #f59e0b;">
+          <h4>Alternativa 2: Ampliación Ambulatoria Tradicional (Insuficiente)</h4>
+          <p>Incremento aislado de consultorios externos psicológicos/psiquiátricos. <strong>Falla estructural:</strong> fragmenta los tratamientos, carece de respuesta a crisis agudas 24h y omite la rehabilitación psicosocial.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #10b981; background: rgba(16,185,129,0.08);">
+          <h4>Alternativa 3: Implementación Red CAPS / RAPS (SELECCIONADA)</h4>
+          <p>Servicios abiertos, territoriales e interdisciplinarios con atención clínica, abordaje intensivo de crisis (CAPS III / CAPSad III), apoyo matricial a Atención Primaria e inclusión comunitaria (PTS + Economía Solidaria).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: PUNTOS 5 Y 6 (FRANCO) - ESTRUCTURA ANALÍTICA DEL PROYECTO -->
+  <section class="stage" id="stage-4">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Lógica Vertical: Estructura Analítica del Proyecto (EAP)</h2>
+          <span class="mono-badge">Puntos 5 y 6 • Arquitectura MML</span>
+        </div>
+        <div class="eap-cascade">
+          <div class="eap-level" style="--lv-col: #10b981;">
+            <span class="tier-tag" style="color: #34d399;">Nivel 4 • FIN (Impacto a Largo Plazo)</span>
+            <p style="font-size: 0.83rem; font-weight: 600;">Contribuir al mejoramiento de la calidad de vida, la autonomía, la inclusión social y el ejercicio de derechos, superando progresivamente el modelo manicomial.</p>
+          </div>
+          <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--c-emerald);">▲ Contribuye a alcanzar ▲</div>
+          <div class="eap-level" style="--lv-col: #06b6d4;">
+            <span class="tier-tag" style="color: #22d3ee;">Nivel 3 • PROPÓSITO (Objetivo Central)</span>
+            <p style="font-size: 0.83rem; font-weight: 600;">Las personas con padecimientos mentales y consumos problemáticos acceden de manera equitativa a una atención integral, continua y comunitaria (los CAPS son el medio, no el fin en sí mismos).</p>
+          </div>
+          <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--c-cyan);">▲ Producido por la articulación de 5 Componentes ▲</div>
+          <div class="eap-level" style="--lv-col: #8b5cf6;">
+            <span class="tier-tag" style="color: #c4b5fd;">Niveles 2 y 1 • COMPONENTES Y ACTIVIDADES CLAVE</span>
+            <p style="font-size: 0.81rem; color: var(--text-secondary);">Selecciona cualquiera de los <strong>5 Componentes</strong> a la derecha para inspeccionar sus actividades operativas específicas.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Explorador de los 5 Componentes y sus Actividades</h2>
+          <span class="mono-badge">Clic en C1 a C5</span>
+        </div>
+        <div class="comp-selector">
+          <button class="comp-btn active" onclick="showComp(0, this)"><strong>C1</strong><span>Red Territorial</span></button>
+          <button class="comp-btn" onclick="showComp(1, this)"><strong>C2</strong><span>Clínica y PTS</span></button>
+          <button class="comp-btn" onclick="showComp(2, this)"><strong>C3</strong><span>Rehabilitación</span></button>
+          <button class="comp-btn" onclick="showComp(3, this)"><strong>C4</strong><span>Articulación</span></button>
+          <button class="comp-btn" onclick="showComp(4, this)"><strong>C5</strong><span>Gestión y RRHH</span></button>
+        </div>
+        <div id="compDetailBox" class="paradigm-box" style="--p-col: #10b981; min-height: 220px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: PUNTOS 7 Y 8 - INDICADORES, MEDIOS DE VERIFICACIÓN Y DATOS -->
+  <section class="stage" id="stage-5">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Evidencia Empírica SUS: Indicadores Reales (1996–2006)</h2>
+          <div class="sub-tabs">
+            <button class="sub-btn active" onclick="renderDataChart('camas', this)">Camas vs. CAPS</button>
+            <button class="sub-btn" onclick="renderDataChart('gasto', this)">Inversión Gasto</button>
+            <button class="sub-btn" onclick="renderDataChart('modalidades', this)">Modalidades</button>
+          </div>
+        </div>
+        <div id="chartEvidence" style="width: 100%; height: 295px;"></div>
+        <div style="font-size: 0.76rem; color: var(--text-secondary);">
+          <strong>Medios de Verificación Oficiales:</strong> SIH/SUS, PRH/CNES, IBGE y registros clínicos (RAAS/SIA). Se propone complementar estas métricas estructurales con encuestas de autonomía y calidad de vida de usuarios.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Simulador Interactivo de Cobertura Territorial (IBGE / Portaria 336)</h2>
+          <span class="mono-badge">Mueve el deslizador</span>
+        </div>
+        <div class="sim-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size: 0.84rem; font-weight: 700;">Población del Municipio:</span>
+            <span id="simPopTxt" style="font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 800; color: #22d3ee;">250.000 hab.</span>
+          </div>
+          <input type="range" min="15000" max="750000" step="5000" value="250000" oninput="updateSim(this.value)">
+          <div class="kpi-row-4">
+            <div class="kpi-mini"><span>Modalidad SUS</span><strong id="sMod">CAPS III + CAPSad</strong></div>
+            <div class="kpi-mini"><span>Horario</span><strong id="sHrs">24h / 365 días</strong></div>
+            <div class="kpi-mini"><span>Equipo Mínimo</span><strong id="sTeam">16 + 13 prof.</strong></div>
+            <div class="kpi-mini"><span>Capacidad/Mes</span><strong id="sCap">450 + 240 usr.</strong></div>
+          </div>
+          <p id="sNote" style="font-size: 0.8rem; color: #e2e8f0; margin-top: 0.75rem;"></p>
+        </div>
+
+        <div class="paradigm-box" style="--p-col: #f59e0b;">
+          <h4>Foco CAPSad / CAPSad III (Consumos Problemáticos)</h4>
+          <p>Enfoque de <strong>Reducción de Daños</strong> (umbral bajo sin exigencia previa de abstinencia). En modalidad <strong>CAPSad III (24h, hasta 12 camas de acogimiento breve ≤14 días)</strong>, la evidencia clínica demuestra un <strong>86,6% de resolución comunitaria de crisis</strong> sin derivación manicomial.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6: PUNTO 9 - SUPUESTOS CRÍTICOS -->
+  <section class="stage" id="stage-6">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Análisis de Supuestos Críticos: Simulación de Escenario Político</h2>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">En el Marco Lógico, los supuestos son condiciones externas indispensables. Prueba qué ocurre cuando se cumplen vs. cuando fallan.</p>
+        </div>
+        <div class="toggle-switch">
+          <button class="sw-opt active-ok" id="btnSupOk" onclick="setSupuestoMode('ok')">Escenario 1: Supuestos Cumplidos</button>
+          <button class="sw-opt" id="btnSupRisk" onclick="setSupuestoMode('risk')">Escenario 2: Ruptura de Supuestos (Riesgo)</button>
+        </div>
+      </div>
+
+      <div class="grid-2-eq" id="supuestosGrid"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 7: PUNTO 10 - EVALUACIÓN INTERMEDIA Y CONCLUSIONES -->
+  <section class="stage" id="stage-7">
+    <div class="grid-2-eq">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Evaluación Intermedia: Balance de Implementación</h2>
+          <span class="mono-badge">Punto 10 • Síntesis Evaluativa</span>
+        </div>
+        <div class="paradigm-box" style="--p-col: #10b981;">
+          <h4>1. Avances Estructurales Verificados</h4>
+          <p>Crecimiento sostenido de 208 CAPS (2000) a 1.011 CAPS (2006), reducción de 32.947 camas psiquiátricas en una década e inversión histórica del presupuesto federal (51,33% extrahospitalario en 2006), demostrando la factibilidad real de sustituir el manicomio.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #f59e0b;">
+          <h4>2. Brechas y Desafíos Pendientes</h4>
+          <p>Persisten asimetrías regionales (déficit en regiones Norte/Noreste), expansión lenta de dispositivos 24h (CAPS III / CAPSad III) y necesidad de medir resultados cualitativos (autonomía, vínculos e inclusión laboral) más allá de la cantidad de establecimientos.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Conclusiones y Norte Estratégico</h2>
+          <span class="mono-badge">Respuesta a la Pregunta Orientadora</span>
+        </div>
+        <div class="paradigm-box" style="--p-col: #06b6d4;">
+          <h4>Respuesta Central</h4>
+          <p>Los CAPS transforman el modelo manicomial en la medida en que operan como <strong>articuladores territoriales de una red sustitutiva (RAPS)</strong> y no como meros consultorios aislados. Su eficacia depende de integrar clínica ampliada, PTS, vivienda (SRT), renta (Vuelta a Casa) y trabajo (Economía Solidaria).</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #8b5cf6;">
+          <h4>Imperativo de la Desmanicomialización</h4>
+          <p>Cerrar camas psiquiátricas no basta si se reproducen prácticas tutelares o si se desvía financiamiento público hacia instituciones cerradas. Consolidar el derecho a la salud mental exige blindaje presupuestario, formación permanente de equipos y protagonismo activo de usuarios y familiares.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer-strip">
+    <div><strong>Fuentes:</strong> Delgado, P. G. (2005/2006) <em>Reforma Psiquiátrica y Política de Salud Mental en Brasil</em> (Min. Saúde/SUS) • OPS/OMS (1990) <em>Declaración de Caracas</em> • Ley Federal 10.216/2001 • Portarias 336/2002, 3.088/2011 y 130/2012 • Ley Nacional 26.657 (Argentina).</div>
+    <div style="font-family: 'JetBrains Mono', monospace; color: var(--c-cyan);">FERIA DE POLÍTICAS PÚBLICAS • SOPORTE INTERACTIVO</div>
+  </footer>
+</div>
+
+<script>
+  // --- NAVIGATION ---
+  function goStage(idx, btn) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('stage-' + idx).classList.add('active');
+    btn.classList.add('active');
+
+    if (idx === 1) renderActorsChart();
+    if (idx === 3) renderRadarChart();
+    if (idx === 5) renderDataChart('camas', document.querySelector('#stage-5 .sub-btn'));
+  }
+
+  // --- STAGE 0: HITOS ---
+  const hitosData = [
+    "<strong>Década 1970–1980 (Surgimiento de la Reforma):</strong> El Movimiento de los Trabajadores de Salud Mental (MTSM), junto a usuarios y familiares, denuncia la violencia asilar, las internaciones prolongadas y la mercantilización de la locura bajo el lema <em>«Por una sociedad sin manicomios»</em>.",
+    "<strong>1987 (Primer CAPS en São Paulo):</strong> Inauguración del <em>CAPS Professor Luiz da Rocha Cerqueira</em>, experiencia pionera que demostró la viabilidad técnica y clínica de sustituir la internación psiquiátrica por cuidados intensivos diurnos en comunidad.",
+    "<strong>1990 (Declaración de Caracas — OPS/OMS):</strong> Hito regional que impulsa la reestructuración de la atención psiquiátrica en América Latina, exigiendo superar la hegemonía del hospital monovalente y garantizar los derechos humanos en el territorio.",
+    "<strong>2001 (Ley Federal 10.216 — Ley Paulo Delgado):</strong> Tras 12 años de debate parlamentario, redirecciona el modelo asistencial brasileño privilegiando los servicios comunitarios y protegiendo los derechos civiles de las personas con padecimiento mental.",
+    "<strong>2002 (Portaria 336/GM & Programa Nacional Alcohol/Drogas):</strong> Establece líneas específicas de financiamiento federal y reglamenta las modalidades <strong>CAPS I, CAPS II, CAPS III, CAPSi y CAPSad</strong>, disparando la expansión territorial.",
+    "<strong>2011–2012 (Portaria 3.088 & Portaria 130):</strong> Instituye la <strong>Red de Atención Psicosocial (RAPS)</strong> articulando atención primaria, urgencias (SAMU), hospitales generales, residencias terapéuticas y los <strong>CAPSad III (24 horas)</strong>."
+  ];
+  function showHito(i, el) {
+    document.querySelectorAll('.t-node').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('hitoDetail').innerHTML = hitosData[i];
+  }
+
+  // --- STAGE 1: 11 STAKEHOLDERS ---
+  const actors = [
+    { name: "A. Usuarios de los CAPS", rol: "Destinatarios directos y sujetos de derechos", interes: "Acceso digno, continuidad de cuidados, autonomía e inclusión sin estigma.", tension: "Poder individual limitado; incidencia colectiva vía Consejos y Conferencias.", power: 4, support: 5 },
+    { name: "B. Familiares y Cuidadores", rol: "Beneficiarios indirectos y red afectiva", interes: "Contención en crisis, accesibilidad y apoyo profesional cotidiano.", tension: "Posible resistencia si el Estado traslada sobrecarga de cuidado sin soporte.", power: 4, support: 4 },
+    { name: "C. Ministerio de Salud (Federal)", rol: "Rectoría normativa y financiamiento SUS", interes: "Expandir cobertura territorial y consolidar el modelo comunitario.", tension: "Vulnerabilidad frente a cambios de ciclo político y disputas presupuestarias.", power: 9, support: 5 },
+    { name: "D. Gobiernos Estatales", rol: "Gestión intermedia y coordinación regional", interes: "Equilibrar oferta entre municipios y reducir desigualdades regionales.", tension: "Negociación compleja en comisiones bipartitas y tripartitas.", power: 7, support: 4 },
+    { name: "E. Secretarías Municipales", rol: "Ejecutores directos de base municipal", interes: "Responder a demandas locales y sostener equipos cotidianamente.", tension: "Asimetrías presupuestarias y técnicas entre municipios grandes y pequeños.", power: 8, support: 4 },
+    { name: "F. Equipos Interdisciplinarios CAPS", rol: "Ejecutores clínicos y comunitarios (PTS)", interes: "Condiciones laborales dignas, formación continua y trabajo en equipo.", tension: "Tensión interna entre prácticas tutelares/biomédicas vs. clínica ampliada.", power: 7, support: 5 },
+    { name: "G. Atención Primaria (APS / PSF)", rol: "Primer nivel de atención y agentes comunitarios", interes: "Contar con apoyo matricial (supervisión y atención conjunta) de CAPS.", tension: "Sobrecarga asistencial y déficit de capacitación específica en salud mental.", power: 6, support: 4 },
+    { name: "H. Hospitales Generales y Urgencias", rol: "Soporte médico integral y camas breves", interes: "Circuitos claros de referencia/contrarreferencia en crisis agudas.", tension: "Estigma institucional y resistencia a habilitar camas de salud mental.", power: 7, support: 3 },
+    { name: "I. Hospitales Psiquiátricos Privados", rol: "Prestadores del modelo asilar tradicional", interes: "Conservar camas contratadas y flujo financiero histórico del SUS.", tension: "Oposición directa por redistribución de recursos hacia la red comunitaria.", power: 8, support: 1 },
+    { name: "J. Movimientos Sociales / Lucha Antimanicomial", rol: "Control social y movilización ciudadana", interes: "Cierre de manicomios, defensa de DD.HH. y protagonismo de usuarios.", tension: "Vigilancia crítica frente a retrocesos normativos o burocratización.", power: 6, support: 5 },
+    { name: "K. Actores Comunitarios y Territorio", rol: "Escuelas, cooperativas, cultura, SRT", interes: "Construir espacios reales de trabajo, vivienda y convivencia.", tension: "La inclusión social no ocurre dentro del CAPS sino en la comunidad abierta.", power: 5, support: 5 }
+  ];
+
+  const chipsBox = document.getElementById('actorChips');
+  actors.forEach((a, idx) => {
+    const b = document.createElement('button');
+    b.className = 'actor-pill' + (idx === 0 ? ' active' : '');
+    b.textContent = a.name;
+    b.onclick = () => selectActor(idx, b);
+    chipsBox.appendChild(b);
+  });
+
+  function selectActor(idx, btn) {
+    document.querySelectorAll('.actor-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const a = actors[idx];
+    document.getElementById('actorInspector').innerHTML = `
+      <div class="insp-col"><span>Rol en el Sistema SUS</span><p>${a.rol}</p></div>
+      <div class="insp-col"><span>Intereses Estratégicos</span><p>${a.interes}</p></div>
+      <div class="insp-col"><span>Poder y Tensión Crítica</span><p>${a.tension}</p></div>
+    `;
+  }
+  selectActor(0, chipsBox.firstChild);
+
+  function renderActorsChart() {
+    Plotly.newPlot('chartActors', [{
+      x: actors.map(a => a.support),
+      y: actors.map(a => a.power),
+      text: actors.map(a => a.name.split('.')[0]),
+      mode: 'markers+text',
+      textposition: 'top center',
+      textfont: { color: '#f8fafc', size: 11, family: 'JetBrains Mono' },
+      marker: {
+        size: 16,
+        color: actors.map(a => a.support <= 2 ? '#f43f5e' : (a.support === 3 ? '#f59e0b' : '#10b981')),
+        line: { color: '#fff', width: 1.5 }
+      },
+      hovertext: actors.map(a => `${a.name}<br>Poder: ${a.power}/10 | Alineación Reforma: ${a.support}/5`),
+      hoverinfo: 'text'
+    }], {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { color: '#94a3b8', family: 'Plus Jakarta Sans', size: 11 },
+      margin: { t: 25, b: 42, l: 48, r: 20 },
+      xaxis: { title: 'Alineación con la Desmanicomialización (1 = Oposición, 5 = Aliado)', range: [0.5, 5.6], gridcolor: '#1e293b' },
+      yaxis: { title: 'Poder Institucional / Incidencia (1–10)', range: [3, 10.5], gridcolor: '#1e293b' }
+    }, { displayModeBar: false, responsive: true });
+  }
+
+  // --- STAGE 2: TREE TRANSFORMER ---
+  function setTreeMode(mode, btn) {
+    document.querySelectorAll('#stage-2 .sub-btn').forEach(b => {
+      b.classList.remove('active');
+      b.style.background = '';
+      b.style.color = '';
+      b.style.borderColor = '';
+    });
+    btn.classList.add('active');
+    if (mode === 'prob') {
+      btn.style.background = '#f43f5e'; btn.style.color = '#fff'; btn.style.borderColor = '#f43f5e';
+      document.getElementById('treeCanvas').innerHTML = `
+        <div class="tree-tier" style="background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.4);">
+          <span class="tier-tag" style="color: #fb7185;">Nivel Superior • Efectos Indirectos (Impacto Social Negativo)</span>
+          <div class="tier-grid">
+            <div class="tier-pill">Pérdida de autonomía ciudadana</div>
+            <div class="tier-pill">Debilitamiento de vínculos afectivos</div>
+            <div class="tier-pill">Exclusión social y laboral</div>
+            <div class="tier-pill">Vulneración de derechos humanos</div>
+          </div>
+        </div>
+        <div class="tree-tier" style="background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.5);">
+          <span class="tier-tag" style="color: #fda4af;">Nivel Intermedio • Efectos Directos (Asistenciales)</span>
+          <div class="tier-grid">
+            <div class="tier-pill">Dependencia hospitalaria crónica</div>
+            <div class="tier-pill">Internaciones prolongadas</div>
+            <div class="tier-pill">Discontinuidad de cuidados</div>
+            <div class="tier-pill">Desigualdad territorial de acceso</div>
+          </div>
+        </div>
+        <div class="tree-tier" style="background: rgba(244,63,94,0.26); border-color: #f43f5e;">
+          <span class="tier-tag" style="color: #fff;">TRONCO • PROBLEMA CENTRAL</span>
+          <p style="font-size: 0.92rem; font-weight: 800; color: #fff;">Insuficiente acceso de las personas con padecimientos mentales y consumos problemáticos a una atención integral, continua y comunitaria, bajo predominio del modelo hospitalocéntrico.</p>
+        </div>
+        <div class="tree-tier" style="background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.45);">
+          <span class="tier-tag" style="color: #fbbf24;">Raíces • Causas Directas y Estructurales</span>
+          <div class="tier-grid">
+            <div class="tier-pill">93,14% gasto en hospitales (1997)</div>
+            <div class="tier-pill">Escasa oferta comunitaria</div>
+            <div class="tier-pill">Débil articulación APS-urgencias</div>
+            <div class="tier-pill">Estigma y prácticas tutelares</div>
+          </div>
+        </div>
+      `;
+    } else {
+      btn.style.background = '#10b981'; btn.style.color = '#042f2e'; btn.style.borderColor = '#10b981';
+      document.getElementById('treeCanvas').innerHTML = `
+        <div class="tree-tier" style="background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.4);">
+          <span class="tier-tag" style="color: #34d399;">Nivel Superior • Fines Superiores (Impacto Esperado)</span>
+          <div class="tier-grid">
+            <div class="tier-pill">Mayor autonomía personal</div>
+            <div class="tier-pill">Fortalecimiento de vínculos</div>
+            <div class="tier-pill">Inclusión social y laboral</div>
+            <div class="tier-pill">Ejercicio pleno de derechos</div>
+          </div>
+        </div>
+        <div class="tree-tier" style="background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.55);">
+          <span class="tier-tag" style="color: #6ee7b7;">Nivel Intermedio • Fines Directos (Resultados)</span>
+          <div class="tier-grid">
+            <div class="tier-pill">Menor dependencia hospitalaria</div>
+            <div class="tier-pill">Reducción de camas asilares</div>
+            <div class="tier-pill">Continuidad de cuidados (PTS)</div>
+            <div class="tier-pill">Equidad en el acceso territorial</div>
+          </div>
+        </div>
+        <div class="tree-tier" style="background: rgba(16,185,129,0.26); border-color: #10b981;">
+          <span class="tier-tag" style="color: #fff;">TRONCO • OBJETIVO CENTRAL (PROPÓSITO)</span>
+          <p style="font-size: 0.92rem; font-weight: 800; color: #fff;">Acceso ampliado y equitativo a una atención integral, continua y de base comunitaria en salud mental, mediante la reorientación del modelo hospitalocéntrico.</p>
+        </div>
+        <div class="tree-tier" style="background: rgba(6,182,212,0.1); border-color: rgba(6,182,212,0.45);">
+          <span class="tier-tag" style="color: #22d3ee;">Raíces • Medios Directos e Indirectos</span>
+          <div class="tier-grid">
+            <div class="tier-pill">Red CAPS (I, II, III, CAPSi, CAPSad)</div>
+            <div class="tier-pill">Reorientación presupuesto SUS</div>
+            <div class="tier-pill">Apoyo matricial a APS y Hosp. Gral.</div>
+            <div class="tier-pill">Economía Solidaria y Control Social</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+  setTreeMode('prob', document.querySelector('#stage-2 .sub-btn'));
+
+  // --- STAGE 3: RADAR ALTERNATIVES ---
+  function renderRadarChart() {
+    const cats = ['Descentralización Territorial', 'Manejo de Crisis 24h', 'Inclusión Social (Trabajo/Vivienda)', 'Protección DD.HH.', 'Integralidad Clínica', 'Descentralización Territorial'];
+    Plotly.newPlot('chartRadar', [
+      { type: 'scatterpolar', r: [2, 4, 1, 2, 3, 2], theta: cats, fill: 'toself', name: 'Alt. 1: Reestructuración Hospitalaria', line: { color: '#f43f5e' } },
+      { type: 'scatterpolar', r: [3, 1, 2, 3, 3, 3], theta: cats, fill: 'toself', name: 'Alt. 2: Ambulatorio Tradicional', line: { color: '#f59e0b' } },
+      { type: 'scatterpolar', r: [5, 5, 5, 5, 5, 5], theta: cats, fill: 'toself', name: 'Alt. 3: Red CAPS / RAPS (Óptima)', line: { color: '#10b981' } }
+    ], {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      polar: {
+        bgcolor: 'rgba(17,25,46,0.6)',
+        radialaxis: { visible: true, range: [0, 5], gridcolor: '#1e293b', color: '#94a3b8' },
+        angularaxis: { gridcolor: '#1e293b', color: '#e2e8f0', tickfont: { size: 10 } }
+      },
+      font: { color: '#cbd5e1', family: 'Plus Jakarta Sans', size: 11 },
+      margin: { t: 25, b: 35, l: 45, r: 45 },
+      legend: { orientation: 'h', y: -0.18 }
+    }, { displayModeBar: false, responsive: true });
+  }
+
+  // --- STAGE 4: FRANCO - 5 COMPONENTS ---
+  const compsData = [
+    {
+      title: "Componente 1: Servicios comunitarios de atención psicosocial implementados y distribuidos territorialmente",
+      acts: ["Diagnóstico epidemiológico y demográfico de necesidades territoriales.", "Planificación y distribución municipal de CAPS I, II, III, CAPSi y CAPSad.", "Acondicionamiento edilicio abierto (sin rejas ni aislamiento) y dotación de equipamiento."],
+      key: "Meta: Sustituir la concentración asilar llevando dispositivos al territorio donde vive el usuario."
+    },
+    {
+      title: "Componente 2: Servicios de atención clínica integral e interdisciplinaria proporcionados",
+      acts: ["Acogimiento a puertas abiertas y evaluación clínica interdisciplinaria.", "Co-construcción del Proyecto Terapéutico Singular (PTS) con usuario y familia.", "Atención individual/grupal, abordaje intensivo de crisis y acogimiento nocturno breve (CAPS III / CAPSad III)."],
+      key: "Meta: Clínica ampliada centrada en la singularidad del sujeto y no en la supresión mecánica del síntoma."
+    },
+    {
+      title: "Componente 3: Servicios de rehabilitación psicosocial y acompañamiento comunitario proporcionados",
+      acts: ["Talleres expresivos, culturales y dispositivos de fortalecimiento de autonomía.", "Acompañamiento familiar activo sin sobrecargar ni culpabilizar a los cuidadores.", "Articulación con Residencias Terapéuticas (SRT), Programa Vuelta a Casa y cooperativas de Economía Solidaria."],
+      key: "Meta: Materializar los ejes de Benedetto Saraceno (Habitar, Red Social y Trabajo)."
+    },
+    {
+      title: "Componente 4: Mecanismos de articulación sanitaria, territorial e intersectorial establecidos",
+      acts: ["Apoyo matricial (matriciamento): supervisión, capacitación y atención conjunta con Atención Primaria (PSF).", "Protocolos de referencia y contrarreferencia con Hospitales Generales y urgencias (SAMU).", "Convenios con educación, justicia, desarrollo social y organismos de derechos humanos."],
+      key: "Meta: Los CAPS actúan como articuladores estratégicos de toda la red territorial (Delgado)."
+    },
+    {
+      title: "Componente 5: Recursos humanos, financieros y mecanismos de gestión de los CAPS fortalecidos",
+      acts: ["Líneas específicas de financiamiento federal vinculadas a metas de externalización (PNASH).", "Conformación de equipos interdisciplinarios mínimos (9 a 16+ trabajadores) y 21 núcleos de formación.", "Sistemas de registro (CNES, RAAS/SIA) y participación en Consejos y Conferencias de Salud."],
+      key: "Meta: Garantizar sostenibilidad institucional y evitar la precarización de los equipos."
+    }
+  ];
+
+  function showComp(i, btn) {
+    document.querySelectorAll('.comp-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const c = compsData[i];
+    document.getElementById('compDetailBox').innerHTML = `
+      <h4>${c.title}</h4>
+      <ul style="margin: 0.6rem 0 0.75rem 1.2rem; font-size: 0.81rem; color: #e2e8f0; display: flex; flex-direction: column; gap: 0.35rem;">
+        ${c.acts.map(a => `<li>${a}</li>`).join('')}
+      </ul>
+      <div style="background: rgba(16,185,129,0.14); padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.78rem; color: #6ee7b7; font-weight: 600;">
+        ${c.key}
+      </div>
+    `;
+  }
+  showComp(0, document.querySelector('.comp-btn'));
+
+  // --- STAGE 5: EVIDENCE CHARTS & SIMULATOR ---
+  function renderDataChart(type, btn) {
+    if (btn) {
+      document.querySelectorAll('#stage-5 .sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const base = {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { color: '#cbd5e1', family: 'Plus Jakarta Sans', size: 11 },
+      margin: { t: 35, b: 40, l: 52, r: 52 },
+      legend: { orientation: 'h', y: -0.22 }
+    };
+
+    if (type === 'camas') {
+      const yrs = ['1996', '1998', '2000', '2002', '2004', '2006'];
+      Plotly.newPlot('chartEvidence', [
+        { x: yrs, y: [72514, 70323, 60868, 51393, 45814, 39567], name: 'Camas Psiquiátricas SUS', type: 'scatter', mode: 'lines+markers', line: { color: '#f43f5e', width: 3 }, yaxis: 'y1' },
+        { x: yrs, y: [92, 148, 208, 424, 605, 1011], name: 'Total CAPS Habilitados', type: 'scatter', mode: 'lines+markers', line: { color: '#06b6d4', width: 3 }, yaxis: 'y2' }
+      ], {
+        ...base,
+        title: { text: 'Sustitución Asilar: Cierre de Camas vs. Expansión CAPS', font: { size: 13, color: '#fff' } },
+        yaxis: { title: 'Camas SUS', gridcolor: '#1e293b', color: '#f43f5e' },
+        yaxis2: { title: 'Unidades CAPS', overlaying: 'y', side: 'right', color: '#06b6d4', showgrid: false }
+      }, { displayModeBar: false, responsive: true });
+    } else if (type === 'gasto') {
+      Plotly.newPlot('chartEvidence', [
+        { x: ['1997', '2001', '2004', '2006'], y: [93.14, 79.54, 63.84, 48.67], name: '% Gasto Hospitalario', type: 'bar', marker: { color: '#f43f5e' } },
+        { x: ['1997', '2001', '2004', '2006'], y: [6.86, 20.46, 36.16, 51.33], name: '% Gasto Extrahospitalario', type: 'bar', marker: { color: '#10b981' } }
+      ], {
+        ...base,
+        barmode: 'stack',
+        title: { text: 'Inversión del Presupuesto Federal SUS (%)', font: { size: 13, color: '#fff' } },
+        yaxis: { title: '% Gasto Salud Mental', gridcolor: '#1e293b', range: [0, 105] }
+      }, { displayModeBar: false, responsive: true });
+    } else {
+      Plotly.newPlot('chartEvidence', [{
+        labels: ['CAPS I', 'CAPS II', 'CAPSad (Alcohol/Drogas)', 'CAPSi (Infanto-Juvenil)', 'CAPS III (24h)'],
+        values: [251, 266, 91, 56, 25],
+        type: 'pie',
+        hole: 0.45,
+        marker: { colors: ['#38bdf8', '#06b6d4', '#f59e0b', '#8b5cf6', '#10b981'] }
+      }], {
+        ...base,
+        title: { text: 'Distribución de los 689 CAPS por Modalidad (2005)', font: { size: 13, color: '#fff' } }
+      }, { displayModeBar: false, responsive: true });
+    }
+  }
+
+  function updateSim(val) {
+    const p = parseInt(val);
+    document.getElementById('simPopTxt').textContent = p.toLocaleString('es-AR') + ' hab.';
+    let mod = '', hrs = '', team = '', cap = '', note = '';
+
+    if (p < 20000) {
+      mod = 'APS / PSF + Matriciamiento'; hrs = 'Diurno APS'; team = 'Equipo Salud Familia'; cap = '1.000 fam./eq.';
+      note = 'Municipios <20.000 hab. (71,35% de municipios): no requieren CAPS propio; se articula desde Atención Primaria con apoyo matricial de equipos vecinos.';
+    } else if (p < 50000) {
+      mod = 'CAPS I'; hrs = '5 días / semana'; team = '9 prof. (mínimo)'; cap = 'Cobertura local';
+      note = 'Municipios de 20.000 a 49.999 hab. (18,44% de municipios): atención integral a trastornos severos y consumos transitorios.';
+    } else if (p < 100000) {
+      mod = 'CAPS II'; hrs = '5 días / semana'; team = '12 prof. (mínimo)'; cap = '360 usr./mes';
+      note = 'Municipios de 50.000 a 99.999 hab.: seguimiento diurno intensivo para adultos con padecimientos agudos y persistentes.';
+    } else if (p < 200000) {
+      mod = 'CAPS II + CAPSad + CAPSi'; hrs = '5 días / semana'; team = '12 + 13 + 11 prof.'; cap = '780 usr./mes total';
+      note = 'Municipios de 100.000 a 199.999 hab.: diferenciación especializada para consumos problemáticos (CAPSad) e infancia/adolescencia (CAPSi).';
+    } else if (p < 500000) {
+      mod = 'CAPS III + CAPSad III'; hrs = '24h / 365 días'; team = '16 + 13 prof.'; cap = '690 usr./mes + camas';
+      note = 'Municipios de 200.000 a 499.999 hab.: atención continua 24 horas y acogimiento nocturno breve (≤7d CAPS III; ≤14d CAPSad III) para resolver crisis sin manicomio.';
+    } else {
+      mod = 'Red Integral RAPS 24h'; hrs = '24h + SAMU'; team = 'Múltiples eq. 24/7'; cap = 'Escala Metropolitana';
+      note = 'Metrópolis >500.000 hab.: múltiples CAPS III/CAPSad III, camas en Hospital General (≤15 plazas/unidad), SRT y Centros de Convivencia.';
+    }
+
+    document.getElementById('sMod').textContent = mod;
+    document.getElementById('sHrs').textContent = hrs;
+    document.getElementById('sTeam').textContent = team;
+    document.getElementById('sCap').textContent = cap;
+    document.getElementById('sNote').textContent = note;
+  }
+  updateSim(250000);
+
+  // --- STAGE 6: SUPUESTOS STRESS TEST ---
+  function setSupuestoMode(mode) {
+    const bOk = document.getElementById('btnSupOk');
+    const bRisk = document.getElementById('btnSupRisk');
+    const grid = document.getElementById('supuestosGrid');
+
+    if (mode === 'ok') {
+      bOk.className = 'sw-opt active-ok';
+      bRisk.className = 'sw-opt';
+      grid.innerHTML = `
+        <div class="paradigm-box" style="--p-col: #10b981;">
+          <h4>Supuesto Político y Normativo (Fin y Propósito)</h4>
+          <p><strong>Condición Activa:</strong> Continuidad de la Reforma Psiquiátrica, blindaje de la Ley 10.216 y ausencia de retrocesos que reinstalen la centralidad asilar.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #06b6d4;">
+          <h4>Supuesto Financiero y Federativo (Componente 5)</h4>
+          <p><strong>Condición Activa:</strong> Transferencias federales regulares a municipios (≥51% presupuesto extrahospitalario) y salarios dignos para equipos interdisciplinarios.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #8b5cf6;">
+          <h4>Supuesto de Articulación Sanitaria (Componente 4)</h4>
+          <p><strong>Condición Activa:</strong> Cooperación efectiva entre CAPS, Atención Primaria (PSF), urgencias SAMU y camas de corta estadía en Hospitales Generales.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #38bdf8;">
+          <h4>Supuesto Sociocultural e Intersectorial (Componente 3)</h4>
+          <p><strong>Condición Activa:</strong> Disponibilidad de vivienda (SRT), subsidios (Vuelta a Casa), cooperativas de Economía Solidaria y reducción del estigma comunitario.</p>
+        </div>
+      `;
+    } else {
+      bOk.className = 'sw-opt';
+      bRisk.className = 'sw-opt active-risk';
+      grid.innerHTML = `
+        <div class="paradigm-box" style="--p-col: #f43f5e; background: rgba(244,63,94,0.08);">
+          <h4>Riesgo 1: Contrarreforma y Desvío del Fondo Público</h4>
+          <p><strong>Falla Real Documentada (2016–2022):</strong> La Nota Técnica 11/2019 y Ley 13.840 reintrodujeron Comunidades Terapéuticas privadas abstencionistas en la RAPS, desviando presupuesto de los CAPSad.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #f43f5e; background: rgba(244,63,94,0.08);">
+          <h4>Riesgo 2: Precarización Laboral y Déficit 24h</h4>
+          <p><strong>Impacto Operativo:</strong> Contratos municipales precarios y escasez de CAPS III / CAPSad III nocturnos generan rotación de equipos y derivaciones evitables a guardias.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #f43f5e; background: rgba(244,63,94,0.08);">
+          <h4>Riesgo 3: Manicomialización a Puertas Abiertas</h4>
+          <p><strong>Impacto Clínico:</strong> Si los equipos no reciben formación permanente en Clínica Ampliada, corren el riesgo de burocratizar el PTS y reproducir prácticas tutelares dentro del barrio.</p>
+        </div>
+        <div class="paradigm-box" style="--p-col: #f43f5e; background: rgba(244,63,94,0.08);">
+          <h4>Riesgo 4: Deshospitalización sin Soporte Material</h4>
+          <p><strong>Impacto Social:</strong> Externar pacientes sin Residencias Terapéuticas ni inclusión laboral (Economía Solidaria) produce abandono, situación de calle o "puerta giratoria".</p>
+        </div>
+      `;
+    }
+  }
+  setSupuestoMode('ok');
+</script>
+
+</body>
+</html>
